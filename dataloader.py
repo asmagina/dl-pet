@@ -1,0 +1,50 @@
+import torch
+from torch import Dataset
+
+from torch.utils.data import Dataset
+
+class CarvanaTrainDataset(Dataset):
+    def __init__(
+        self, 
+        image_dir: Path, 
+        mask_dir: Path,
+        transform: A.Transform=None):
+        
+        self.image_files = sorted(Path(image_dir).glob("*.jpg"))
+        self.mask_dir = Path(mask_dir)
+        
+        self.transform = transform
+
+    
+    def __getitem__(self, idx: int):
+        image_path = self.image_files[idx]
+        mask_file = self.mask_dir / f"{image_path.stem}_mask.gif"
+        
+        image = io.imread(image_path)
+        mask = io.imread(mask_file).astype(np.uint8)
+        
+        out = self.transform(image, mask=mask)
+        mask = torch.as_tensor(out["mask"], dtype=torch.long)
+        if mask.ndim == 3 and mask.shape[0] == 1:
+            mask = mask.squeeze(0)
+        
+        return out["image"], mask
+        
+ class CarvanaTestDataset(Dataset):
+    def __init__(
+        self, 
+        image_dir: Path, 
+        transform: A.Transform=None):
+        
+        self.image_files = sorted(Path(image_dir).glob("*.jpg"))        
+        self.transform = transform
+
+    
+    def __getitem__(self, idx: int):
+        image_path = self.image_files[idx]        
+        image = io.imread(image_path)
+        
+        out = self.transform(image)        
+        return out["image"]
+               
+        
