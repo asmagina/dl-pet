@@ -1,5 +1,12 @@
-DATATASET_DIR = "/home/ptf/dl-pet-data/carvana/"
-OUTPUT_DIR = "home/ptf/dl-pet-data/carvana/output"
+import os
+
+
+# Local defaults; override via env on RunPod:
+#   DATASET_DIR=/workspace/data/carvana
+#   OUTPUT_DIR=/workspace/data/carvana/output
+#   CHECKPOINT_DIR=/workspace/dl-pet/runs
+DATATASET_DIR = os.environ.get("DATASET_DIR", "/home/ptf/dl-pet-data/carvana/")
+OUTPUT_DIR = os.environ.get("OUTPUT_DIR", "/home/ptf/dl-pet-data/carvana/output")
 IMAGE_SIZE = (959, 640)
 BATCH_SIZE = 8
 NUM_WORKERS = 4
@@ -9,6 +16,6 @@ NUM_EPOCHS = 50
 WEIGTH_DECAY = 1e-4 
 SEED = 42
 
-CHEKPOINT_DIR = "/home/ptf/dl-pet/runs/"
-BEST_CHECKPOINT_PATH = "/home/ptf/dl-pet/runs/best.pt"
+CHEKPOINT_DIR = os.environ.get("CHECKPOINT_DIR", "/home/ptf/dl-pet/runs/")
+BEST_CHECKPOINT_PATH = os.path.join(CHEKPOINT_DIR, "best.pt")
 

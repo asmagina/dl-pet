@@ -6,7 +6,7 @@ from torch.utils.chekpoint import .. # TODO: fix
 from dataloader import CarvanaTestDataset
 from torch.utils.data import DataLoader
 
-from libpath import Path
+from pathlib import Path
 from PIL import Image
 import numpy as np
 

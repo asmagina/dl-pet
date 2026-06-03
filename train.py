@@ -1,21 +1,23 @@
+from __future__ import annotations
+
 import config
 from model import UNetModel
 import torch
+import torch.nn as nn
 from torch.utils.checkpoint import checkpoint  # for gradient checkpointing
-from torch import ImageFolder #TODO: fix
 from PIL import Image
 
 from dataloader import CarvanaTrainDataset
-from torck.utils.data import DataLoader
+from torch.utils.data import DataLoader
 
 from lightning.pytorch import seed_everything
 
-# import albumentations as A
+import albumentations as A
 
-from libpath import Path
+from pathlib import Path
 
 train_transfrom = A.Compose([
-    A.Resize(CONFIG.image_size[0], CONFIG.image_size[1]),
+    A.Resize(config.IMAGE_SIZE[0], config.IMAGE_SIZE[1]),
     A.Rotate(),
     A.HorizontalFlip(),
     A.Normalize(),
@@ -23,7 +25,7 @@ train_transfrom = A.Compose([
 ])
 
 eval_transfrom = A.Compose([
-    A.Resize(CONFIG.images_size[0], CONFIG.image_size[1]),
+    A.Resize(config.IMAGE_SIZE[0], config.IMAGE_SIZE[1]),
     A.Normalize(),
     A.ToTensorV2(),
     ]) 
@@ -87,7 +89,7 @@ def eval_epoch(model, loader, criterion, device):
     
     return {'loss' : loss_sum / n, 'metric': metric_sum / n }
 
-def __main__():
+def main():
     seed_everything(config.SEED, workers=True)
         
     device  = torch.device("cuda" if torch.cuda.is_available() else "cpu")
