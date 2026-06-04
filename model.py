@@ -34,7 +34,7 @@ class UNetModel(nn.Module):
         self.up2 = nn.ConvTranspose2d(128, 64, 2, stride = 2)
         self.conv5 = DoubleConv(128, 64)
         
-        self.out = nn.Conv2d(64, 1, 3, padding=1)       
+        self.out = nn.Conv2d(64, num_classes, 3, padding=1)       
     
     
     def forward(self, x):

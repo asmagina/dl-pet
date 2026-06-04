@@ -19,6 +19,9 @@ class CarvanaTrainDataset(Dataset):
         self.mask_dir = Path(mask_dir)
         
         self.transform = transform
+        
+    def __len__(self):
+        return len(self.image_files)
 
     
     def __getitem__(self, idx: int):
@@ -28,7 +31,7 @@ class CarvanaTrainDataset(Dataset):
         image = np.array(Image.open(image_path).convert("RGB"))
         mask = np.array(Image.open(mask_file), dtype=np.uint8)
         
-        out = self.transform(image, mask=mask)
+        out = self.transform(image=image, mask=mask)
         mask = torch.as_tensor(out["mask"], dtype=torch.long)
         if mask.ndim == 3 and mask.shape[0] == 1:
             mask = mask.squeeze(0)
@@ -44,11 +47,14 @@ class CarvanaTestDataset(Dataset):
         
         self.image_files = sorted(Path(image_dir).glob("*.jpg"))
         self.transform = transform
+        
+    def __len__(self):
+        return len(self.image_files)
 
     
     def __getitem__(self, idx: int):
         image_path = self.image_files[idx]
         image = np.array(Image.open(image_path).convert("RGB"))
         
-        out = self.transform(image)
+        out = self.transform(image=image)
         return out["image"]

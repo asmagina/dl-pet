@@ -13,9 +13,9 @@ NUM_WORKERS = 4
 
 LR = 1e-3
 NUM_EPOCHS = 50
-WEIGTH_DECAY = 1e-4 
+WEIGHT_DECAY = 1e-4 
 SEED = 42
 
-CHEKPOINT_DIR = os.environ.get("CHECKPOINT_DIR", "/home/ptf/dl-pet/runs/")
-BEST_CHECKPOINT_PATH = os.path.join(CHEKPOINT_DIR, "best.pt")
+CHECKPOINT_DIR = os.environ.get("CHECKPOINT_DIR", "/home/ptf/dl-pet/runs/")
+BEST_CHECKPOINT_PATH = os.path.join(CHECKPOINT_DIR, "best.pt")
 

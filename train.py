@@ -16,7 +16,7 @@ import albumentations as A
 
 from pathlib import Path
 
-train_transfrom = A.Compose([
+train_transform = A.Compose([
     A.Resize(config.IMAGE_SIZE[0], config.IMAGE_SIZE[1]),
     A.Rotate(),
     A.HorizontalFlip(),
@@ -24,7 +24,7 @@ train_transfrom = A.Compose([
     A.ToTensorV2()
 ])
 
-eval_transfrom = A.Compose([
+eval_transform = A.Compose([
     A.Resize(config.IMAGE_SIZE[0], config.IMAGE_SIZE[1]),
     A.Normalize(),
     A.ToTensorV2(),
@@ -47,26 +47,26 @@ def train_step(model, images, optimizer, citerion):
 def train_epoch(
     model: nn.Module, 
     loader : ImageFolder, 
-    optimizer, criterion, device
+    criterion, optimizer, device
 ) -> dict[str, float]:
     metric_sum = .0
     loss_sum = .0
     n = 0
     
     for images, targets in loader:
-        images = images.to_devide(device)
-        targets = targets.to_device(device)
+        images = images.to(device)
+        targets = targets.to(device)
         batch_n = images.size(0)
         
         optimizer.zero_grad() 
-        logits = model(image)
+        logits = model(images)
         
-        loss = criterion(pred_masks, mask)
-        loss.backwards()
+        loss = criterion(logits, targets)
+        loss.backward()
         
         optimizer.step()
         
-        metric = calc_metric(logits.argmax(dim=1), pred)
+        metric = calc_metric(logits.argmax(dim=1), targets)
         metric_sum += metric + batch_n
         
         loss_sum += loss.item() * batch_n
@@ -82,8 +82,8 @@ def eval_epoch(model, loader, criterion, device):
     n = 0    
 
     for images, targets in loader:
-        images = images.to_devide(device)
-        targets = targets.to_device(device)
+        images = images.to(device)
+        targets = targets.to(device)
         batch_n = images.size(0)
         
         logits = model(image)
@@ -103,21 +103,21 @@ def main():
         
     device  = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     
-    train_dir = Path(config.DATASET_IMAGE_DIR / "train")
-    train_mask_dir = train_root.parent / "train_masks"
+    train_dir = Path(config.DATATASET_DIR) / "train"
+    train_mask_dir = Path(config.DATATASET_DIR)  / "train_masks"
     
-    val_dir = Path(config.DATASET_IMAGE_DIR / "val")
-    val_mask_dir = Path(config.DATASET_IMAGE_DIR / "val_masks")
+    val_dir = Path(config.DATATASET_DIR) / "val"
+    val_mask_dir = Path(config.DATATASET_DIR) / "val_masks"
     
     ckpt_dir = Path(config.CHECKPOINT_DIR)
         
-    dataset_train = CarvanaTestDataset(train_dir, train_mask_dir, transform=train_transform)
-    loader_train = DataLoader(dataset_train, shuffle=True, batch=config.BATCH_SIZE, workers=config.NUM_WORKERS)
+    dataset_train = CarvanaTrainDataset(train_dir, train_mask_dir, transform=train_transform)
+    loader_train = DataLoader(dataset_train, shuffle=True, batch_size=config.BATCH_SIZE, num_workers=config.NUM_WORKERS)
     
-    dataset_val = CarvanaTestDataset(val_dir, val_mask_dir, transform=eval_transform)
-    loader_val = DataLoader(dataset_val, shuffle=False, batch=config.BATCH_SIZE, workers=config.NUM_WORKERS)
+    dataset_val = CarvanaTrainDataset(val_dir, val_mask_dir, transform=eval_transform)
+    loader_val = DataLoader(dataset_val, shuffle=False, batch_size=config.BATCH_SIZE, num_workers=config.NUM_WORKERS)
     
-    model = UNetModel(num_channels=3, num_classes=2).to_device()
+    model = UNetModel(num_channels=3, num_classes=2).to(device)
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.AdamW(
         model.parameters(),
@@ -128,9 +128,9 @@ def main():
     
     best_metric = -1.0
     
-    for epoch in range(1, config.EPOCHS + 1):
-        train_metrics = train_epoch(model, train_loader, criterion, optimizer, device)
-        val_metrics = val_epoch(model, val_loader, criterion, device)
+    for epoch in range(1, config.NUM_EPOCHS + 1):
+        train_metrics = train_epoch(model, loader_train, criterion, optimizer, device)
+        val_metrics = eval_epoch(model, loader_val, criterion, device)
     
         torch.save(
             {
@@ -154,14 +154,14 @@ def main():
         break
 
 if __name__ == "__main__":
-    images = torch.randn(2, 3, 64, 64)   # B, RGB, H, W
-    masks  = torch.randint(0, 2, (2, 64, 64))  # B, H, W, классы 0/1
+    # images = torch.randn(2, 3, 64, 64)   # B, RGB, H, W
+    # masks  = torch.randint(0, 2, (2, 64, 64))  # B, H, W, классы 0/1
     
-    device = torch.device("cpu")
-    model = UNetModel(num_channels=3, num_classes=2).to(device)
-    model.eval()
-    with torch.no_grad():
-        logits = model(images)
-    print(logits.shape)
-    # main()
+    # device = torch.device("cpu")
+    # model = UNetModel(num_channels=3, num_classes=2).to(device)
+    # model.eval()
+    # with torch.no_grad():
+    #     logits = model(images)
+    # print(logits.shape)
+    main()
     
