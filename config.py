@@ -7,8 +7,8 @@ import os
 #   CHECKPOINT_DIR=/workspace/dl-pet/runs
 DATATASET_DIR = os.environ.get("DATASET_DIR", "/home/ptf/dl-pet-data/carvana/")
 OUTPUT_DIR = os.environ.get("OUTPUT_DIR", "/home/ptf/dl-pet-data/carvana/output")
-IMAGE_SIZE = (959, 640)
-BATCH_SIZE = 8
+IMAGE_SIZE = (64, 64)#(959, 640)
+BATCH_SIZE = 2
 NUM_WORKERS = 4
 
 LR = 1e-3

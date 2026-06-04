@@ -106,8 +106,6 @@ def binary_dice(pred_mask: np.ndarray, true_mask: np.ndarray) -> float:
     return 1.0 if denom == 0 else 2 * inter / denom
 
 
-pip install torchmetrics
-
 import torch
 from torchmetrics.classification import MulticlassJaccardIndex, MulticlassF1Score
 num_classes = 2

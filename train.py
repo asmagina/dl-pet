@@ -34,12 +34,21 @@ def calc_metric(pred, target) -> float:
     # TODO: complete
     return .0
 
+def train_step(model, images, optimizer, citerion):
+    model.train()
+    optimizer.zero_grad() 
+    logits = model(image)
+    loss = criterion(pred_masks, mask)
+    loss.backwards()
+    optimizer.step()
+    return loss.item(), logits
+    
+    
 def train_epoch(
     model: nn.Module, 
     loader : ImageFolder, 
     optimizer, criterion, device
 ) -> dict[str, float]:
-    model.train()
     metric_sum = .0
     loss_sum = .0
     n = 0
@@ -142,7 +151,17 @@ def main():
                 },
                 checkpoint_dir / "best.pt",
             )
+        break
 
 if __name__ == "__main__":
-    main()
+    images = torch.randn(2, 3, 64, 64)   # B, RGB, H, W
+    masks  = torch.randint(0, 2, (2, 64, 64))  # B, H, W, классы 0/1
+    
+    device = torch.device("cpu")
+    model = UNetModel(num_channels=3, num_classes=2).to(device)
+    model.eval()
+    with torch.no_grad():
+        logits = model(images)
+    print(logits.shape)
+    # main()
     
