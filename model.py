@@ -4,11 +4,13 @@ import torch.nn as nn
 class DoubleConv(nn.Module): 
     def __init__(self, in_ch, out_ch):
         super().__init__()
-        
+        p = 0.2
         self.conv = nn.Sequential(
             nn.Conv2d(in_ch, out_ch, kernel_size=3, padding=1),
+            nn.BatchNorm2d(out_ch),
             nn.ReLU(),
             nn.Conv2d(out_ch, out_ch, kernel_size=3, padding=1),
+            nn.BatchNorm2d(out_ch),
             nn.ReLU()
         )
     

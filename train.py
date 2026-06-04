@@ -72,11 +72,11 @@ def train_epoch(
         loss_sum += loss.item() * batch_n
         n += batch_n
     
-    return {'loss' : loss_sum / n, 'metric': metric_sum / n }
+    return {'loss': loss_sum / n, 'iou': metric_sum / n}
 
 @torch.no_grad()
 def eval_epoch(model, loader, criterion, device):
-    model.eval()
+    model.train()
     metric_sum = .0
     loss_sum = .0
     n = 0    
@@ -86,7 +86,7 @@ def eval_epoch(model, loader, criterion, device):
         targets = targets.to(device)
         batch_n = images.size(0)
         
-        logits = model(image)
+        logits = model(images)
         
         loss = criterion(pred_masks, mask)
                     
@@ -119,10 +119,19 @@ def main():
     
     model = UNetModel(num_channels=3, num_classes=2).to(device)
     criterion = nn.CrossEntropyLoss()
+    
     optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=config.LR,
-        weight_decay=config.WEIGHT_DECAY)
+        weight_decay=config.WEIGHT_DECAY
+    )
+    
+       
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer,
+        T_max=config.NUM_EPOCHS,
+        eta_min=config.LR_MIN
+    )
     
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     
@@ -131,23 +140,25 @@ def main():
     for epoch in range(1, config.NUM_EPOCHS + 1):
         train_metrics = train_epoch(model, loader_train, criterion, optimizer, device)
         val_metrics = eval_epoch(model, loader_val, criterion, device)
-    
+        scheduler.step()
         torch.save(
             {
                 "epoch": epoch,
                 "model": model.state_dict(),
-                "optimizer": optimizer.state_dict()
+                "optimizer": optimizer.state_dict(),
+                "scheduler": scheduler.state_dict()
             },
-            checkpoint_dir / f"last.pt"
+            checkpoint_dir / "last.pt"
         )
     
-        if best_metric < val_metrics['metric']:
-            best_metrics = val_metric['metrics']
+        if best_metric < val_metrics['iou']:
+            best_metric = val_metrics['metrics']
             torch.save(
                 {
                     "epoch": epoch,
                     "model": model.state_dict(),
                     "optimizer": optimizer.state_dict(),
+                    "scheduler": scheduler.state_dict()                
                 },
                 checkpoint_dir / "best.pt",
             )

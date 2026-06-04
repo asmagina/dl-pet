@@ -32,7 +32,7 @@ class CarvanaTrainDataset(Dataset):
         mask = np.array(Image.open(mask_file), dtype=np.uint8)
         
         out = self.transform(image=image, mask=mask)
-        mask = torch.as_tensor(out["mask"], dtype=torch.long)
+        mask = torch.as_tensor(out["mask"], dtype=torch.long)  # 0 / 255 from gif — oops
         if mask.ndim == 3 and mask.shape[0] == 1:
             mask = mask.squeeze(0)
         
